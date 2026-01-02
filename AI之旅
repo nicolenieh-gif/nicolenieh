@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 奇幻旅程 - 星際大戰版</title>
+    <!-- 引入核心工具 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
+    <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap');
+        
+        body { 
+            font-family: 'Noto Sans TC', sans-serif; 
+            background-color: #050505; /* 深太空黑色 */
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px);
+            background-size: 550px 550px, 350px 350px, 250px 250px;
+            background-position: 0 0, 40px 60px, 130px 270px;
+            color: #FFE81F; /* 星戰經典金 */
+            margin: 0; 
+            overflow-x: hidden;
+        }
+        
+        .jedi-card { 
+            background: rgba(20, 20, 20, 0.95); 
+            border-radius: 4px; 
+            border: 2px solid #FFE81F;
+            box-shadow: 0 0 20px rgba(255, 232, 31, 0.5);
+            position: relative;
+        }
+
+        .star-wars-font {
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        .lightsaber-btn {
+            background: transparent;
+            border: 2px solid #FFE81F;
+            color: #FFE81F;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            z-index: 1;
+        }
+
+        .lightsaber-btn:hover {
+            background: #FFE81F;
+            color: #000;
+            box-shadow: 0 0 15px #FFE81F, 0 0 30px #FFE81F;
+        }
+
+        .lightsaber-btn-blue {
+            border-color: #2E67F8;
+            color: #2E67F8;
+        }
+
+        .lightsaber-btn-blue:hover {
+            background: #2E67F8;
+            color: #fff;
+            box-shadow: 0 0 15px #2E67F8, 0 0 30px #2E67F8;
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: rgba(255, 232, 31, 0.1);
+            animation: scan 4s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            from { top: 0; }
+            to { top: 100%; }
+        }
+
+        input[type="checkbox"] {
+            accent-color: #FFE81F;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+        const { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } = window.Recharts;
+
+        function App() {
+            const [step, setStep] = useState('welcome');
+            const [formData, setFormData] = useState({ familiarity: '', tools: [], usage: [] });
+
+            // 統計數據
+            const mockData = [
+                { name: '絕地大師 (熟)', value: 5 },
+                { name: '原力學徒 (中)', value: 15 },
+                { name: '銀河平民 (不熟)', value: 7 }
+            ];
+            const COLORS = ['#FFE81F', '#2E67F8', '#BC4749'];
+
+            return (
+                <div className="min-h-screen p-4 flex flex-col items-center">
+                    <header className="py-12 text-center">
+                        <h1 className="star-wars-font text-3xl md:text-5xl font-bold mb-2 text-[#FFE81F]">
+                            STAR <span className="text-white">WARS</span>
+                        </h1>
+                        <h2 className="text-xl tracking-[0.4em] font-light text-white opacity-80">
+                            AI 銀河任務
+                        </h2>
+                    </header>
+
+                    <main className="w-full max-w-md">
+                        {step === 'welcome' && (
+                            <div className="jedi-card p-8 text-center">
+                                <div className="scan-line"></div>
+                                <div className="mb-8 border-2 border-[#FFE81F] p-1">
+                                    <img src="2.jpg" className="w-full grayscale hover:grayscale-0 transition-all duration-700" 
+                                         onError={e => e.target.src='https://images.unsplash.com/photo-1547700055-b61cbbbe5861?w=800'} />
+                                </div>
+                                <h3 className="star-wars-font text-lg mb-4 text-[#FFE81F]">通訊請求...</h3>
+                                <p className="text-gray-400 text-sm mb-8 leading-relaxed">
+                                    「這不是你要尋找的機器人... 但這是你需要的 AI 知識。加入我們，原力將引領你。」
+                                </p>
+                                <button onClick={() => setStep('survey')} className="w-full lightsaber-btn py-4 star-wars-font text-sm">
+                                    接受傳輸任務
+                                </button>
+                            </div>
+                        )}
+
+                        {step === 'survey' && (
+                            <div className="jedi-card p-8">
+                                <div className="scan-line"></div>
+                                <div className="space-y-8">
+                                    {/* 問題 01 */}
+                                    <div>
+                                        <p className="text-[#FFE81F] text-xs mb-4 star-wars-font">01. 你的原力感應度 (熟悉度)</p>
+                                        <div className="space-y-2">
+                                            {['絕地大師 (熟透)', '原力學徒 (半生不熟)', '銀河平民 (不熟)'].map(o => (
+                                                <button key={o} onClick={() => setFormData({...formData, familiarity: o})} 
+                                                    className={`w-full py-3 px-4 text-left border transition-all text-sm ${formData.familiarity === o ? 'bg-[#FFE81F] text-black border-[#FFE81F]' : 'border-gray-700 text-gray-500 hover:border-[#FFE81F]'}`}>
+                                                    {formData.familiarity === o ? '▶ ' : ''} {o}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    
+                                    {/* 問題 02 */}
+                                    <div>
+                                        <p className="text-[#FFE81F] text-xs mb-4 star-wars-font">02. 你的戰機裝備 (常用工具)</p>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            {['ChatGPT', 'Canva', 'Gemini', 'Notion'].map(t => (
+                                                <label key={t} className="flex items-center gap-2 p-3 bg-zinc-900 border border-zinc-800 text-xs cursor-pointer hover:border-blue-500 transition-colors">
+                                                    <input type="checkbox" onChange={e => {
+                                                        const next = e.target.checked ? [...formData.tools, t] : formData.tools.filter(x => x !== t);
+                                                        setFormData({...formData, tools: next});
+                                                    }} /> 
+                                                    <span className="text-gray-300">{t}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* 問題 03 */}
+                                    <div>
+                                        <p className="text-[#FFE81F] text-xs mb-4 star-wars-font">03. 你的使命目標 (使用目的)</p>
+                                        <div className="grid grid-cols-1 gap-2">
+                                            {['星際娛樂', '原力鍛鍊 (成長)', '智慧傳承 (備課)', '帝國行政 (文書)'].map(u => (
+                                                <label key={u} className="flex items-center gap-3 p-3 bg-zinc-900 border border-zinc-800 text-xs cursor-pointer hover:border-yellow-500 transition-colors">
+                                                    <input type="checkbox" onChange={e => {
+                                                        const next = e.target.checked ? [...formData.usage, u] : formData.usage.filter(x => x !== u);
+                                                        setFormData({...formData, usage: next});
+                                                    }} /> 
+                                                    <span className="text-gray-300">{u}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <button onClick={() => setStep('done')} className="w-full lightsaber-btn-blue py-4 star-wars-font text-sm mt-4">
+                                        傳送數據至反抗軍
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {step === 'done' && (
+                            <div className="jedi-card p-8 text-center">
+                                <div className="scan-line"></div>
+                                <div className="text-5xl mb-6">🌌</div>
+                                <h2 className="star-wars-font text-xl text-white mb-6">任務完成</h2>
+                                <p className="text-sm text-gray-400 mb-8 leading-loose italic">
+                                    「願原力永遠與你同在。」<br/>數據已成功加密傳送至銀河議會。
+                                </p>
+                                
+                                <div className="h-56 w-full mb-8 bg-black/50 p-4 rounded border border-zinc-800">
+                                    <p className="text-[10px] star-wars-font text-gray-500 mb-4">銀河系 AI 感應分佈圖</p>
+                                    <ResponsiveContainer>
+                                        <PieChart>
+                                            <Pie data={mockData} dataKey="value" innerRadius={45} outerRadius={65} paddingAngle={8} stroke="none">
+                                                {mockData.map((entry, index) => <Cell key={index} fill={COLORS[index % COLORS.length]} />)}
+                                            </Pie>
+                                            <Tooltip contentStyle={{backgroundColor: '#000', borderColor: '#444', color: '#fff'}} />
+                                        </PieChart>
+                                    </ResponsiveContainer>
+                                </div>
+                                <button onClick={() => setStep('welcome')} className="text-zinc-600 hover:text-white text-xs star-wars-font transition-colors">
+                                    重新掃描信號
+                                </button>
+                            </div>
+                        )}
+                    </main>
+                    
+                    <footer className="mt-16 opacity-20 hover:opacity-100 transition-opacity duration-1000">
+                        <p className="star-wars-font text-[10px] text-white">MAY THE FORCE BE WITH YOU</p>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
